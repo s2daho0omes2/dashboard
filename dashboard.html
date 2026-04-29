@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مشاريعي">
+<title>لوحة المشاريع</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --bg2: #1a1a1a;
+  --bg3: #222;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --accent: #EF9F27;
+  --danger: #E24B4A;
+  --success: #1D9E75;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Tajawal', sans-serif; overflow-x: hidden; }
+
+/* header */
+.header { padding: 52px 16px 16px; background: var(--bg2); border-bottom: 0.5px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.app-title { font-size: 20px; font-weight: 700; color: var(--text); }
+.sync-status { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); }
+.sync-dot.synced { background: var(--success); }
+.sync-dot.syncing { background: var(--accent); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px; }
+.stat { background: var(--bg3); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
+.stat-val { font-size: 20px; font-weight: 700; color: var(--text); }
+.stat-val.red { color: var(--danger); }
+.stat-label { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+/* tabs */
+.tabs { display: flex; padding: 0 16px; gap: 8px; margin-bottom: 4px; overflow-x: auto; padding-bottom: 4px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 6px 14px; font-size: 12px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; white-space: nowrap; font-family: 'Tajawal', sans-serif; }
+.tab.active { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+
+/* view toggle */
+.view-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; }
+.view-btns { display: flex; gap: 4px; }
+.view-btn { padding: 5px 12px; font-size: 12px; border-radius: 8px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: 'Tajawal', sans-serif; }
+.view-btn.active { background: var(--bg3); color: var(--text); }
+
+/* kanban */
+.kanban-wrap { overflow-x: auto; padding: 0 16px 16px; }
+.kanban-wrap::-webkit-scrollbar { display: none; }
+.kanban-board { display: flex; gap: 10px; min-width: max-content; }
+.kb-col { width: 200px; flex-shrink: 0; }
+.kb-header { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--bg2); display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; border-right: 3px solid; }
+.kb-owner { font-size: 13px; font-weight: 500; }
+.kb-count { font-size: 11px; color: var(--text2); background: var(--bg3); border-radius: 10px; padding: 1px 7px; }
+.kb-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 6px; }
+.kb-card.overdue { border-color: var(--danger); background: rgba(226,75,74,0.08); }
+.kb-card-top { display: flex; gap: 6px; margin-bottom: 6px; }
+.kb-text { font-size: 13px; color: var(--text); line-height: 1.4; flex: 1; }
+.kb-check { width: 16px; height: 16px; border-radius: 50%; border: 0.5px solid var(--border2); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+.kb-check.done { background: var(--success); border-color: var(--success); }
+.kb-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.stars { font-size: 11px; letter-spacing: 1px; }
+.badge { font-size: 10px; padding: 2px 6px; border-radius: 6px; }
+.badge-date { background: var(--bg3); color: var(--text2); }
+.badge-overdue { background: rgba(226,75,74,0.2); color: var(--danger); }
+.proj-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 2px 6px; border-radius: 6px; }
+.proj-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+/* list view */
+.list-wrap { padding: 0 16px 100px; display: flex; flex-direction: column; gap: 8px; }
+.task-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: flex; gap: 10px; }
+.task-card.overdue { border-color: var(--danger); background: rgba(226,75,74,0.06); }
+.task-card.done-card { opacity: 0.4; }
+.t-check { width: 18px; height: 18px; border-radius: 50%; border: 0.5px solid var(--border2); cursor: pointer; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+.t-check.done { background: var(--success); border-color: var(--success); }
+.t-body { flex: 1; min-width: 0; }
+.t-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.t-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+.t-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+/* FAB */
+.fab { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; border: none; border-radius: 28px; padding: 14px 32px; font-size: 15px; font-family: 'Tajawal', sans-serif; font-weight: 700; cursor: pointer; box-shadow: 0 4px 20px rgba(239,159,39,0.4); z-index: 200; }
+
+/* modal */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 300; display: none; align-items: flex-end; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--bg2); border-radius: 24px 24px 0 0; padding: 20px 16px 40px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+.field-label { font-size: 12px; color: var(--text2); margin-bottom: 5px; margin-top: 12px; }
+.field-label span { color: var(--danger); }
+textarea, select, input[type=date] { width: 100%; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; font-family: 'Tajawal', sans-serif; color: var(--text); direction: auto; }
+textarea { min-height: 70px; resize: none; }
+textarea:focus, select:focus, input:focus { outline: none; border-color: var(--accent); }
+textarea.err, select.err, input.err { border-color: var(--danger); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stars-input { display: flex; gap: 6px; padding: 8px 0; }
+.star-btn { font-size: 26px; background: none; border: none; cursor: pointer; color: var(--border2); transition: color .15s; }
+.star-btn.on { color: var(--accent); }
+.err-msg { font-size: 12px; color: var(--danger); margin-top: 6px; min-height: 16px; }
+.ai-status { font-size: 12px; color: var(--text2); margin-top: 4px; min-height: 16px; }
+.modal-btns { display: flex; gap: 8px; margin-top: 16px; }
+.btn-cancel { flex: 1; padding: 12px; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text2); font-size: 14px; font-family: 'Tajawal', sans-serif; cursor: pointer; }
+.btn-save { flex: 2; padding: 12px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 14px; font-weight: 700; font-family: 'Tajawal', sans-serif; cursor: pointer; }
+.btn-ai { width: 100%; margin-top: 8px; padding: 10px; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text2); font-size: 13px; font-family: 'Tajawal', sans-serif; cursor: pointer; }
+
+.empty { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="app-title">لوحة المشاريع</div>
+    <div class="sync-status">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-text">جاري التحميل...</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-label">المهام</div></div>
+    <div class="stat"><div class="stat-val red" id="s-overdue">0</div><div class="stat-label">متأخرة</div></div>
+    <div class="stat"><div class="stat-val" id="s-today">0</div><div class="stat-label">اليوم</div></div>
+    <div class="stat"><div class="stat-val" id="s-done">0</div><div class="stat-label">مكتملة</div></div>
+  </div>
+</div>
+
+<div style="padding:12px 16px 4px">
+  <div class="tabs" id="proj-tabs">
+    <button class="tab active" onclick="setProjFilter('all',this)">الكل</button>
+    <button class="tab" onclick="setProjFilter('today',this)">اليوم</button>
+    <button class="tab" onclick="setProjFilter('overdue',this)">متأخرة</button>
+    <button class="tab" onclick="setProjFilter('البثنة',this)">البثنة</button>
+    <button class="tab" onclick="setProjFilter('النواة',this)">النواة</button>
+    <button class="tab" onclick="setProjFilter('الجابرية',this)">الجابرية</button>
+    <button class="tab" onclick="setProjFilter('العزيزة',this)">العزيزة</button>
+    <button class="tab" onclick="setProjFilter('النخيل',this)">النخيل</button>
+    <button class="tab" onclick="setProjFilter('done',this)">مكتملة</button>
+  </div>
+  <div class="tabs" id="owner-tabs">
+    <button class="tab active" onclick="setOwnerFilter('all',this)">كل الملاك</button>
+    <button class="tab" onclick="setOwnerFilter('أنا',this)">أنا</button>
+    <button class="tab" onclick="setOwnerFilter('سمو',this)">سمو</button>
+    <button class="tab" onclick="setOwnerFilter('دار الرياض',this)">دار الرياض</button>
+    <button class="tab" onclick="setOwnerFilter('العلكمي',this)">العلكمي</button>
+    <button class="tab" onclick="setOwnerFilter('ابوثاير',this)">ابوثاير</button>
+    <button class="tab" onclick="setOwnerFilter('طيبة',this)">طيبة</button>
+  </div>
+</div>
+
+<div class="view-row">
+  <div class="view-btns">
+    <button class="view-btn active" onclick="setView('kanban',this)">⠿ أعمدة</button>
+    <button class="view-btn" onclick="setView('list',this)">☰ قائمة</button>
+  </div>
+  <div style="font-size:11px;color:var(--text3)" id="last-update"></div>
+</div>
+
+<div id="kanban-view"><div class="kanban-wrap"><div class="kanban-board" id="kanban-board"></div></div></div>
+<div id="list-view" style="display:none"><div class="list-wrap" id="task-list"></div></div>
+
+<button class="fab" onclick="openModal()">+ إضافة مهمة</button>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal-bg" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-title">مهمة جديدة</div>
+    <div class="field-label"><span>* </span>المهمة</div>
+    <textarea id="ti" placeholder='مثال: "متابعة عقد البثنة مع سمو الأسبوع القادم"'></textarea>
+    <div class="row2">
+      <div>
+        <div class="field-label"><span>* </span>المشروع</div>
+        <select id="pi">
+          <option value="">اختر...</option>
+          <option>البثنة</option><option>النواة</option><option>الجابرية</option><option>العزيزة</option><option>النخيل</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label"><span>* </span>المالك</div>
+        <select id="oi">
+          <option value="">اختر...</option>
+          <option>أنا</option><option>سمو</option><option>دار الرياض</option><option>العلكمي</option><option>ابوثاير</option><option>طيبة</option><option>أخرى</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <div class="field-label"><span>* </span>الموعد</div>
+        <input type="date" id="di">
+      </div>
+      <div>
+        <div class="field-label"><span>* </span>الأولوية</div>
+        <div class="stars-input" id="star-input">
+          <button class="star-btn off" data-v="1" onclick="setStar(1)">★</button>
+          <button class="star-btn off" data-v="2" onclick="setStar(2)">★</button>
+          <button class="star-btn off" data-v="3" onclick="setStar(3)">★</button>
+          <button class="star-btn off" data-v="4" onclick="setStar(4)">★</button>
+          <button class="star-btn off" data-v="5" onclick="setStar(5)">★</button>
+        </div>
+      </div>
+    </div>
+    <div class="err-msg" id="err-msg"></div>
+    <button class="btn-ai" onclick="analyzeWithAI()">كلود يحلل النص ويملأ الحقول ↗</button>
+    <div class="ai-status" id="ai-status"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn-save" onclick="addTask()">+ إضافة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MASTER_KEY = '$2a$10$mztrby/hzU6z96qeJa8tQOEsKs2nRO.mbyXitlwX7LYb7BWfGCtcC';
+const ACCESS_KEY = '69ecdf1b10716a4d5de5ece1';
+const BIN_NAME = 'مشاريع-dashboard';
+let BIN_ID = '69ece46536566621a8eecdf5';
+
+const PROJECTS = ['البثنة','النواة','الجابرية','العزيزة','النخيل'];
+const OWNERS = ['أنا','سمو','دار الرياض','العلكمي','ابوثاير','طيبة','أخرى'];
+const PCOLORS = {
+  'البثنة':{bg:'rgba(29,158,117,0.15)',text:'#1D9E75'},
+  'النواة':{bg:'rgba(55,138,221,0.15)',text:'#378ADD'},
+  'الجابرية':{bg:'rgba(239,159,39,0.15)',text:'#EF9F27'},
+  'العزيزة':{bg:'rgba(212,83,126,0.15)',text:'#D4537E'},
+  'النخيل':{bg:'rgba(99,153,34,0.15)',text:'#639922'},
+};
+const OCOLORS = {
+  'أنا':'#EF9F27','سمو':'#378ADD','دار الرياض':'#1D9E75',
+  'العلكمي':'#D4537E','ابوثاير':'#639922','طيبة':'#7F77DD','أخرى':'#888'
+};
+
+let tasks=[], projFilter='all', ownerFilter='all', currentView='kanban', inputStars=0;
+const todayStr = new Date().toISOString().split('T')[0];
+document.getElementById('di').value = todayStr;
+
+function setSyncStatus(s){
+  const dot=document.getElementById('sync-dot');
+  const txt=document.getElementById('sync-text');
+  dot.className='sync-dot '+s;
+  txt.textContent=s==='synced'?'محفوظ':s==='syncing'?'جاري الحفظ...':'خطأ في الاتصال';
+}
+
+async function loadFromCloud(){
+  await loadBin();
+}
+
+async function createBin(){
+  try{
+    const r=await fetch('https://api.jsonbin.io/v3/b',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Master-Key':MASTER_KEY,'X-Access-Key':ACCESS_KEY,'X-Bin-Name':BIN_NAME,'X-Bin-Private':'true'},
+      body:JSON.stringify({tasks:[]})
+    });
+    const d=await r.json();
+    BIN_ID=d.metadata.id;
+    localStorage.setItem('pm-bin-id',BIN_ID);
+    tasks=[];
+    setSyncStatus('synced');
+    render();
+  }catch(e){ setSyncStatus('error'); render(); }
+}
+
+async function loadBin(){
+  setSyncStatus('syncing');
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{
+      headers:{'X-Master-Key':MASTER_KEY,'X-Access-Key':ACCESS_KEY,'X-Bin-Meta':'false'}
+    });
+    if(!r.ok) throw new Error('status '+r.status);
+    const d=await r.json();
+    tasks=Array.isArray(d)?d:(d.tasks||d.record?.tasks||[]);
+    setSyncStatus('synced');
+    document.getElementById('last-update').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+    render();
+  }catch(e){ setSyncStatus('error'); render(); }
+}
+
+async function saveToCloud(){
+  setSyncStatus('syncing');
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':MASTER_KEY,'X-Access-Key':ACCESS_KEY,'X-Bin-Versioning':'false'},
+      body:JSON.stringify({tasks})
+    });
+    if(!r.ok) throw new Error('status '+r.status);
+    setSyncStatus('synced');
+    document.getElementById('last-update').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ setSyncStatus('error'); }
+}
+
+function starsHtml(n,sz){
+  sz=sz||12;
+  let s='';
+  for(let i=1;i<=5;i++) s+=`<span style="color:${i<=n?'#EF9F27':'#333'};font-size:${sz}px">★</span>`;
+  return s;
+}
+function projBadge(p){
+  if(!p) return '';
+  const c=PCOLORS[p]||{bg:'rgba(255,255,255,0.05)',text:'#888'};
+  return `<span class="proj-badge" style="background:${c.bg};color:${c.text}"><span class="proj-dot" style="background:${c.text}"></span>${p}</span>`;
+}
+function isOverdue(d){ return d&&d<todayStr; }
+
+function updateStats(){
+  document.getElementById('s-total').textContent=tasks.length;
+  document.getElementById('s-done').textContent=tasks.filter(t=>t.done).length;
+  document.getElementById('s-overdue').textContent=tasks.filter(t=>!t.done&&isOverdue(t.date)).length;
+  document.getElementById('s-today').textContent=tasks.filter(t=>!t.done&&t.date===todayStr).length;
+}
+
+function getFiltered(){
+  let f=tasks;
+  if(projFilter==='today') f=tasks.filter(t=>t.date===todayStr&&!t.done);
+  else if(projFilter==='overdue') f=tasks.filter(t=>isOverdue(t.date)&&!t.done);
+  else if(projFilter==='done') f=tasks.filter(t=>t.done);
+  else if(PROJECTS.includes(projFilter)) f=tasks.filter(t=>t.project===projFilter);
+  if(ownerFilter!=='all') f=f.filter(t=>t.owner===ownerFilter);
+  return [...f].sort((a,b)=>(b.stars||0)-(a.stars||0));
+}
+
+function renderKanban(){
+  const board=document.getElementById('kanban-board');
+  const filtered=getFiltered();
+  const activeOwners=OWNERS.filter(o=>filtered.some(t=>t.owner===o&&!t.done));
+  if(!activeOwners.length){board.innerHTML='<div class="empty" style="width:280px">لا توجد مهام — اضغط + لإضافة مهمة</div>';return;}
+  board.innerHTML=activeOwners.map(owner=>{
+    const ot=[...filtered.filter(t=>t.owner===owner&&!t.done)];
+    const color=OCOLORS[owner]||'#888';
+    const cards=ot.map(t=>{
+      const ri=tasks.indexOf(t);
+      const ov=isOverdue(t.date);
+      return `<div class="kb-card ${ov?'overdue':''}">
+        <div class="kb-card-top">
+          <div class="kb-text">${t.text}</div>
+          <div class="kb-check ${t.done?'done':''}" onclick="toggleTask(${ri})">${t.done?'✓':''}</div>
+        </div>
+        <div class="kb-meta">
+          ${projBadge(t.project)}
+          <span class="stars">${starsHtml(t.stars||0,11)}</span>
+          ${t.date?`<span class="badge ${ov?'badge-overdue':'badge-date'}">${ov?'⚠ ':''}${t.date}</span>`:''}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="kb-col">
+      <div class="kb-header" style="border-right-color:${color}">
+        <span class="kb-owner" style="color:${color}">${owner==='أنا'?'👤 أنا':owner}</span>
+        <span class="kb-count">${ot.length}</span>
+      </div>
+      ${cards||'<div style="font-size:12px;color:#555;text-align:center;padding:8px">لا توجد مهام</div>'}
+    </div>`;
+  }).join('');
+}
+
+function renderList(){
+  const list=document.getElementById('task-list');
+  const sorted=getFiltered();
+  if(!sorted.length){list.innerHTML='<div class="empty">لا توجد مهام في هذا القسم</div>';return;}
+  list.innerHTML=sorted.map(t=>{
+    const ri=tasks.indexOf(t);
+    const ov=!t.done&&isOverdue(t.date);
+    const oc=OCOLORS[t.owner]||'#888';
+    return `<div class="task-card ${t.done?'done-card':''} ${ov?'overdue':''}">
+      <div class="t-check ${t.done?'done':''}" onclick="toggleTask(${ri})">${t.done?'✓':''}</div>
+      <div class="t-body">
+        <div class="t-top">
+          <div class="t-text">${t.text}</div>
+          <span class="stars">${starsHtml(t.stars||0,13)}</span>
+        </div>
+        <div class="t-meta">
+          ${projBadge(t.project)}
+          ${t.owner?`<span class="badge" style="background:rgba(255,255,255,0.05);color:${oc}">${t.owner==='أنا'?'👤 أنا':t.owner}</span>`:''}
+          ${t.date?`<span class="badge ${ov?'badge-overdue':'badge-date'}">${ov?'متأخرة · ':''}${t.date}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render(){
+  updateStats();
+  if(currentView==='kanban') renderKanban();
+  else renderList();
+}
+
+function toggleTask(i){ tasks[i].done=!tasks[i].done; saveToCloud(); render(); }
+
+function setView(v,btn){
+  currentView=v;
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('kanban-view').style.display=v==='kanban'?'block':'none';
+  document.getElementById('list-view').style.display=v==='list'?'block':'none';
+  render();
+}
+function setProjFilter(f,btn){
+  projFilter=f;
+  document.querySelectorAll('#proj-tabs .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+function setOwnerFilter(f,btn){
+  ownerFilter=f;
+  document.querySelectorAll('#owner-tabs .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+
+function openModal(){ document.getElementById('modal-bg').classList.add('open'); }
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); resetForm(); }
+function closeModalBg(e){ if(e.target===document.getElementById('modal-bg')) closeModal(); }
+function resetForm(){
+  document.getElementById('ti').value='';
+  document.getElementById('pi').value='';
+  document.getElementById('oi').value='';
+  document.getElementById('di').value=todayStr;
+  document.getElementById('err-msg').textContent='';
+  document.getElementById('ai-status').textContent='';
+  inputStars=0;
+  document.querySelectorAll('#star-input .star-btn').forEach(b=>{b.className='star-btn off';});
+  ['ti','pi','oi','di'].forEach(id=>document.getElementById(id).classList.remove('err'));
+}
+
+function setStar(n){
+  inputStars=(inputStars===n)?0:n;
+  document.querySelectorAll('#star-input .star-btn').forEach(b=>{
+    b.className='star-btn '+(parseInt(b.dataset.v)<=inputStars?'on':'off');
+  });
+}
+
+function validate(){
+  let ok=true,msgs=[];
+  ['ti','pi','oi','di'].forEach(id=>document.getElementById(id).classList.remove('err'));
+  if(!document.getElementById('ti').value.trim()){document.getElementById('ti').classList.add('err');msgs.push('المهمة');ok=false;}
+  if(!document.getElementById('pi').value){document.getElementById('pi').classList.add('err');msgs.push('المشروع');ok=false;}
+  if(!document.getElementById('oi').value){document.getElementById('oi').classList.add('err');msgs.push('المالك');ok=false;}
+  if(!document.getElementById('di').value){document.getElementById('di').classList.add('err');msgs.push('الموعد');ok=false;}
+  if(!inputStars){msgs.push('الأولوية');ok=false;}
+  document.getElementById('err-msg').textContent=ok?'':'يرجى تحديد: '+msgs.join(' · ');
+  return ok;
+}
+
+async function addTask(){
+  if(!validate()) return;
+  tasks.unshift({text:document.getElementById('ti').value.trim(),project:document.getElementById('pi').value,owner:document.getElementById('oi').value,date:document.getElementById('di').value,stars:inputStars,done:false,id:Date.now()});
+  closeModal();
+  await saveToCloud();
+  render();
+}
+
+async function analyzeWithAI(){
+  const text=document.getElementById('ti').value.trim();
+  if(!text){document.getElementById('ai-status').textContent='اكتب تحديثاً أولاً';return;}
+  document.getElementById('ai-status').textContent='كلود يحلل...';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:`حلل هذا التحديث:
+1. مهمة مختصرة
+2. المشروع من: البثنة، النواة، الجابرية، العزيزة، النخيل
+3. المالك من: أنا، سمو، دار الرياض، العلكمي، ابوثاير، طيبة، أخرى
+4. تاريخ YYYY-MM-DD أو ${todayStr}
+5. أولوية 1-5
+"${text}"
+JSON فقط: {"task":"","project":"","owner":"","date":"","stars":3}`}]})});
+    const data=await res.json();
+    const parsed=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    if(parsed.task) document.getElementById('ti').value=parsed.task;
+    if(parsed.project&&PROJECTS.includes(parsed.project)) document.getElementById('pi').value=parsed.project;
+    if(parsed.owner&&OWNERS.includes(parsed.owner)) document.getElementById('oi').value=parsed.owner;
+    if(parsed.date) document.getElementById('di').value=parsed.date;
+    if(parsed.stars) setStar(parsed.stars);
+    document.getElementById('ai-status').textContent='راجع وأضف ✓';
+  }catch(e){document.getElementById('ai-status').textContent='تعذر الاتصال';}
+}
+
+// init
+loadBin();
+// auto refresh every 30s
+setInterval(loadBin, 30000);
+</script>
+</body>
+</html>
